@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNG Station Search System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            padding: 20px;
+            color: #ffffff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #0a0a0a;
+            border-radius: 0;
+            border: 1px solid #1a1a1a;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #000000;
+            color: #ffffff;
+            padding: 40px 30px;
+            text-align: center;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            font-weight: 300;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            opacity: 0.6;
+            font-size: 0.95em;
+            font-weight: 300;
+        }
+
+        .search-section {
+            padding: 30px;
+            background: #0a0a0a;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 400;
+            color: #cccccc;
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 1px solid #2a2a2a;
+            border-radius: 0;
+            font-size: 0.95em;
+            background: #000000;
+            color: #ffffff;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ffffff;
+        }
+
+        .form-group input::placeholder {
+            color: #555555;
+        }
+
+        .search-button {
+            grid-column: 1 / -1;
+            padding: 14px;
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #ffffff;
+            border-radius: 0;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .search-button:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .search-button:active {
+            opacity: 0.8;
+        }
+
+        .results-section {
+            padding: 30px;
+            background: #0a0a0a;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .results-header h2 {
+            font-size: 1.4em;
+            font-weight: 300;
+            color: #ffffff;
+        }
+
+        .results-count {
+            font-size: 0.9em;
+            color: #888888;
+            font-weight: 300;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #888888;
+            font-size: 0.95em;
+            font-weight: 300;
+        }
+
+        .error {
+            background: #1a1a1a;
+            color: #ff4444;
+            padding: 15px;
+            border: 1px solid #2a2a2a;
+            margin: 20px 0;
+            border-left: 2px solid #ff4444;
+        }
+
+        .station-card {
+            background: #000000;
+            border: 1px solid #1a1a1a;
+            border-radius: 0;
+            padding: 20px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .station-card:hover {
+            border-color: #ffffff;
+            background: #0a0a0a;
+        }
+
+        .station-name {
+            font-size: 1.1em;
+            font-weight: 400;
+            color: #ffffff;
+            margin-bottom: 12px;
+            letter-spacing: -0.2px;
+        }
+
+        .station-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            color: #888888;
+        }
+
+        .station-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .station-detail strong {
+            color: #cccccc;
+            font-weight: 400;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 0;
+            font-size: 0.75em;
+            font-weight: 400;
+            border: 1px solid #2a2a2a;
+        }
+
+        .badge-zone {
+            background: #000000;
+            color: #cccccc;
+            border-color: #2a2a2a;
+        }
+
+        .badge-distance {
+            background: #000000;
+            color: #cccccc;
+            border-color: #2a2a2a;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px;
+            color: #666666;
+            font-size: 0.95em;
+            font-weight: 300;
+        }
+
+        .map-link {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 400;
+            border-bottom: 1px solid #ffffff;
+            transition: opacity 0.2s;
+        }
+
+        .map-link:hover {
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .search-button {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CNG Station Search</h1>
+            <p>Find CNG stations efficiently with location, zone, and fuzzy search</p>
+        </div>
+
+        <div class="search-section">
+            <form class="search-form" id="searchForm">
+                <div class="form-group">
+                    <label for="query">Station Name (Fuzzy Search)</label>
+                    <input type="text" id="query" name="query" placeholder="e.g., Andheri, Auto, BP">
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" placeholder="e.g., Mumbai, Andheri">
+                </div>
+
+                <div class="form-group">
+                    <label for="radius">Radius (km)</label>
+                    <input type="number" id="radius" name="radius_km" placeholder="10" min="0.1" max="100" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="zone">Zone</label>
+                    <select id="zone" name="zone">
+                        <option value="">All Zones</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Thane">Thane</option>
+                        <option value="Navi Mumbai">Navi Mumbai</option>
+                        <option value="Kalyan-Dombivli">Kalyan-Dombivli</option>
+                        <option value="Bhiwandi">Bhiwandi</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="limit">Results Limit</label>
+                    <input type="number" id="limit" name="limit" placeholder="20" min="1" max="100" value="20">
+                </div>
+
+                <button type="submit" class="search-button">Search Stations</button>
+            </form>
+        </div>
+
+        <div class="results-section">
+            <div class="results-header">
+                <h2>Search Results</h2>
+                <div class="results-count" id="resultsCount"></div>
+            </div>
+
+            <div id="loading" class="loading" style="display: none;">
+                Searching...
+            </div>
+
+            <div id="error" class="error" style="display: none;"></div>
+
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const params = new URLSearchParams();
+            
+            // Build query parameters
+            const query = formData.get('query');
+            const location = formData.get('location');
+            const radius = formData.get('radius_km');
+            const zone = formData.get('zone');
+            const limit = formData.get('limit') || '20';
+
+            if (query) params.append('query', query);
+            if (location) params.append('location', location);
+            if (radius) params.append('radius_km', radius);
+            if (zone) params.append('zone', zone);
+            params.append('limit', limit);
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('results').innerHTML = '';
+
+            try {
+                const response = await fetch(`${API_BASE}/search?${params.toString()}`);
+                const data = await response.json();
+
+                document.getElementById('loading').style.display = 'none';
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Search failed');
+                }
+
+                displayResults(data);
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error').textContent = `Error: ${error.message}`;
+            }
+        });
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            const countDiv = document.getElementById('resultsCount');
+
+            countDiv.textContent = `Found ${data.total} station(s)`;
+
+            if (data.results.length === 0) {
+                resultsDiv.innerHTML = '<div class="no-results">No stations found. Try adjusting your search criteria.</div>';
+                return;
+            }
+
+            resultsDiv.innerHTML = data.results.map(station => {
+                const badges = [];
+                if (station.zone) {
+                    badges.push(`<span class="badge badge-zone">${station.zone}</span>`);
+                }
+                if (station.distance_km !== null && station.distance_km !== undefined) {
+                    badges.push(`<span class="badge badge-distance">${station.distance_km} km</span>`);
+                }
+
+                let mapLink = '';
+                if (station.coordinates) {
+                    const lat = station.coordinates.lat;
+                    const lon = station.coordinates.lon;
+                    mapLink = `<a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" class="map-link">View on Map</a>`;
+                }
+
+                // Clean location - remove "Mumbai" suffix and other common suffixes
+                let cleanLocation = station.location || '';
+                if (cleanLocation) {
+                    cleanLocation = cleanLocation.replace(/\s*,\s*Mumbai\s*$/i, '');
+                    cleanLocation = cleanLocation.replace(/\s*Mumbai\s*$/i, '');
+                    cleanLocation = cleanLocation.replace(/\s*,\s*Maharashtra\s*$/i, '');
+                    cleanLocation = cleanLocation.replace(/\s*,\s*India\s*$/i, '');
+                }
+
+                return `
+                    <div class="station-card">
+                        <div class="station-name">${station.name}</div>
+                        <div class="station-details">
+                            ${cleanLocation ? `<div class="station-detail"><strong>Location:</strong> ${cleanLocation}</div>` : ''}
+                            ${station.zone ? `<div class="station-detail"><strong>Zone:</strong> ${station.zone}</div>` : ''}
+                            ${mapLink ? `<div class="station-detail">${mapLink}</div>` : ''}
+                        </div>
+                        ${badges.length > 0 ? `<div style="margin-top: 12px;">${badges.join(' ')}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load initial stats on page load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const stats = await response.json();
+                console.log('System Statistics:', stats);
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        });
+    </script>
+</body>
+</html>
+

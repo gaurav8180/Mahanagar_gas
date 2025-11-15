@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  cng-search:
+    build: .
+    container_name: cng-station-search
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ro_names_only.csv:/app/ro_names_only.csv:ro
+      - ./geocoding_cache.json:/app/geocoding_cache.json
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
